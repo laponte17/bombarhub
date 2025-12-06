@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Bombar Hub | Otimização 100</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Oswald:wght@500;700&display=swap" rel="stylesheet">
+    
+    <!-- 
+        PROJETO OTIMIZAÇÃO 100 - VERSÃO DEFINITIVA
+        Design System: "Gourmet Tech"
+        - Paleta: Brioche (Creme), Carvão (Dark), Ketchup (Vermelho), Mostarda (Amarelo).
+        - UX: Bottom Nav, Cards Expansíveis, Feedback Hático, Gamificação.
+    -->
+
+    <style>
+        :root {
+            --color-bg: #F9FAFB;
+            --color-surface: #FFFFFF;
+            --color-primary: #DC2626; /* Red 600 */
+            --color-secondary: #D97706; /* Amber 600 */
+            --color-text-main: #1F2937; /* Gray 800 */
+            --color-text-muted: #6B7280; /* Gray 500 */
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--color-bg);
+            color: var(--color-text-main);
+            -webkit-tap-highlight-color: transparent;
+            padding-bottom: 90px; /* Space for bottom nav */
+        }
+
+        h1, h2, h3, .heading-font {
+            font-family: 'Oswald', sans-serif;
+            letter-spacing: 0.02em;
+            text-transform: uppercase;
+        }
+
+        /* --- Componentes UI --- */
+        
+        .card {
+            background: var(--color-surface);
+            border-radius: 16px;
+            box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+            border: 1px solid #E5E7EB;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        
+        .card:active {
+            transform: scale(0.99);
+        }
+
+        .btn-primary {
+            background-color: var(--color-primary);
+            color: white;
+            font-weight: 600;
+            border-radius: 12px;
+            padding: 12px 20px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            transition: opacity 0.2s;
+        }
+        .btn-primary:active { opacity: 0.9; }
+
+        /* --- Checkbox Personalizado (The Stamp) --- */
+        .task-checkbox {
+            width: 24px;
+            height: 24px;
+            border: 2px solid #D1D5DB;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            background: #F3F4F6;
+        }
+        .task-checkbox.checked {
+            background-color: var(--color-primary);
+            border-color: var(--color-primary);
+            transform: scale(1.1);
+        }
+        .task-checkbox.checked::after {
+            content: '✓';
+            color: white;
+            font-size: 14px;
+            font-weight: 900;
+        }
+        
+        .task-done { opacity: 0.5; text-decoration: line-through; }
+
+        /* --- Navigation --- */
+        .bottom-nav {
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(12px);
+            border-top: 1px solid #E5E7EB;
+            padding-bottom: env(safe-area-inset-bottom);
+        }
+        .nav-item {
+            color: #9CA3AF;
+            transition: color 0.3s ease;
+            position: relative;
+        }
+        .nav-item.active { color: var(--color-primary); }
+        .nav-item.active::after {
+            content: '';
+            position: absolute;
+            top: -12px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 40px;
+            height: 3px;
+            background: var(--color-primary);
+            border-radius: 0 0 4px 4px;
+        }
+
+        /* --- Accordion & Scripts --- */
+        .script-box {
+            background: #F8FAFC;
+            border: 1px dashed #CBD5E1;
+            border-radius: 8px;
+            font-family: monospace;
+            font-size: 0.85rem;
+            color: #334155;
+            padding: 12px;
+            position: relative;
+        }
+        .copy-btn {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            background: white;
+            border: 1px solid #E2E8F0;
+            border-radius: 4px;
+            padding: 4px 8px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: var(--color-primary);
+        }
+
+        /* --- Animations --- */
+        .fade-in { animation: fadeIn 0.4s ease-out forwards; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .progress-bar { transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1); }
+    </style>
+</head>
+<body class="antialiased">
+
+    <!-- Header -->
+    <header class="bg-white px-6 py-6 border-b border-gray-100 sticky top-0 z-30 shadow-sm">
+        <div class="flex justify-between items-center max-w-md mx-auto">
+            <div>
+                <h1 class="text-2xl font-bold text-gray-900 leading-none">BOMBAR<span class="text-red-600">.HUB</span></h1>
+                <p class="text-[10px] font-bold text-gray-400 tracking-widest mt-1">PROJETO OTIMIZAÇÃO 100</p>
+            </div>
+            <div class="h-8 w-8 bg-gray-100 rounded-full flex items-center justify-center text-sm border border-gray-200">
+                🍔
+            </div>
+        </div>
+        
+        <!-- Weekly Progress (Gamification) -->
+        <div id="progress-container" class="max-w-md mx-auto mt-4 hidden">
+            <div class="flex justify-between text-xs font-semibold text-gray-500 mb-1">
+                <span>Progresso Diário</span>
+                <span id="progress-text">0%</span>
+            </div>
+            <div class="h-2 w-full bg-gray-100 rounded-full overflow-hidden">
+                <div id="progress-bar" class="h-full bg-red-600 w-0 progress-bar"></div>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-md mx-auto px-5 pt-6">
+
+        <!-- TAB: VISÃO ESTRATÉGICA -->
+        <section id="view-strategy" class="fade-in space-y-6">
+            
+            <!-- Hero Goal -->
+            <div class="card bg-gradient-to-br from-gray-900 to-gray-800 text-white p-6 border-none">
+                <div class="flex items-start justify-between">
+                    <div>
+                        <h2 class="text-amber-400 text-sm font-bold tracking-wider mb-2">META DA SEMANA</h2>
+                        <p class="text-2xl font-bold font-sans">Acelerar Vendas</p>
+                        <p class="text-gray-400 text-xs mt-1">Foco: Impulso Visual & Atendimento Flash</p>
+                    </div>
+                    <span class="text-3xl">🚀</span>
+                </div>
+            </div>
+
+            <!-- Pillars -->
+            <div>
+                <h3 class="text-gray-400 font-bold text-xs tracking-widest mb-3 pl-1">OS 3 PILARES DO SUCESSO</h3>
+                <div class="grid gap-3">
+                    <div class="card p-4 flex items-center border-l-4 border-l-gray-800">
+                        <div class="h-10 w-10 rounded-full bg-gray-100 flex items-center justify-center text-lg mr-4">🏠</div>
+                        <div>
+                            <h4 class="font-bold text-gray-800 text-sm">1. Vitrine (Perfil)</h4>
+                            <p class="text-xs text-gray-500 leading-tight">Bio clara e feed organizado geram confiança.</p>
+                        </div>
+                    </div>
+                    <div class="card p-4 flex items-center border-l-4 border-l-red-600">
+                        <div class="h-10 w-10 rounded-full bg-red-50 flex items-center justify-center text-lg mr-4 text-red-600">🔥</div>
+                        <div>
+                            <h4 class="font-bold text-gray-800 text-sm">2. Impulso (Conteúdo)</h4>
+                            <p class="text-xs text-gray-500 leading-tight">Reels de "Food Porn" e Stories urgentes.</p>
+                        </div>
+                    </div>
+                    <div class="card p-4 flex items-center border-l-4 border-l-green-600">
+                        <div class="h-10 w-10 rounded-full bg-green-50 flex items-center justify-center text-lg mr-4 text-green-600">💬</div>
+                        <div>
+                            <h4 class="font-bold text-gray-800 text-sm">3. Fechamento (Direct)</h4>
+                            <p class="text-xs text-gray-500 leading-tight">Resposta em 5min com link de compra.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Access Resources -->
+            <div>
+                <h3 class="text-gray-400 font-bold text-xs tracking-widest mb-3 pl-1">RECURSOS RÁPIDOS</h3>
+                <div class="grid grid-cols-2 gap-3">
+                    <button onclick="switchTab('knowledge')" class="card p-3 text-center active:bg-gray-50">
+                        <span class="block text-xl mb-1">📜</span>
+                        <span class="text-xs font-bold text-gray-700">Scripts DM</span>
+                    </button>
+                    <button class="card p-3 text-center active:bg-gray-50 opacity-60">
+                        <span class="block text-xl mb-1">🎨</span>
+                        <span class="text-xs font-bold text-gray-700">Paleta (Em breve)</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB: WORKFLOW (TÁTICO) -->
+        <section id="view-tactical" class="hidden fade-in space-y-8">
+            
+            <!-- Phase 1: Setup -->
+            <div>
+                <div class="flex items-center justify-between mb-3">
+                    <h3 class="text-gray-800 font-bold text-sm flex items-center gap-2">
+                        <span class="bg-gray-200 text-gray-700 text-[10px] px-2 py-0.5 rounded">FASE 1</span>
+                        CONFIGURAÇÃO INICIAL
+                    </h3>
+                </div>
+                <div class="space-y-3">
+                    <!-- Task -->
+                    <div class="card p-4" onclick="toggleTask(this)">
+                        <div class="flex items-start gap-3">
+                            <div class="task-checkbox mt-0.5 shrink-0"></div>
+                            <div>
+                                <h4 class="text-sm font-bold text-gray-800 task-title">Bio & Link "Matadores"</h4>
+                                <p class="text-xs text-gray-500 mt-1 task-desc">Adicionar diferencial ("O Melhor Smash") e link direto do MenuDino.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Task -->
+                    <div class="card p-4" onclick="toggleTask(this)">
+                        <div class="flex items-start gap-3">
+                            <div class="task-checkbox mt-0.5 shrink-0"></div>
+                            <div>
+                                <h4 class="text-sm font-bold text-gray-800 task-title">Organizar Destaques</h4>
+                                <p class="text-xs text-gray-500 mt-1 task-desc">Capas padronizadas: Cardápio, Horário, Localização.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Phase 2: Daily Routine -->
+            <div>
+                <div class="flex items-center justify-between mb-3">
+                    <h3 class="text-red-600 font-bold text-sm flex items-center gap-2">
+                        <span class="bg-red-100 text-red-600 text-[10px] px-2 py-0.5 rounded">DIÁRIO</span>
+                        ROTINA OPERACIONAL
+                    </h3>
+                </div>
+
+                <!-- Daily Checklist -->
+                <div class="bg-amber-50 border border-amber-100 rounded-xl p-4 mb-4">
+                    <h4 class="text-amber-800 text-xs font-bold mb-3 uppercase">Checklist Obrigatório de Stories</h4>
+                    <div class="space-y-2">
+                        <label class="flex items-center gap-2 text-xs font-medium text-amber-900">
+                            <input type="checkbox" class="accent-amber-600 w-4 h-4 rounded" onchange="updateProgress()">
+                            <span>☀️ Manhã: Bastidores (Fumaça/Chapa)</span>
+                        </label>
+                        <label class="flex items-center gap-2 text-xs font-medium text-amber-900">
+                            <input type="checkbox" class="accent-amber-600 w-4 h-4 rounded" onchange="updateProgress()">
+                            <span>🌤️ Tarde: Enquete Interativa + Link</span>
+                        </label>
+                        <label class="flex items-center gap-2 text-xs font-medium text-amber-900">
+                            <input type="checkbox" class="accent-amber-600 w-4 h-4 rounded" onchange="updateProgress()">
+                            <span>🌙 Noite: Escassez (Contagem Regressiva)</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="space-y-3">
+                    <div class="card p-4 border-l-4 border-l-red-500" onclick="toggleTask(this)">
+                        <div class="flex items-start gap-3">
+                            <div class="task-checkbox mt-0.5 shrink-0"></div>
+                            <div>
+                                <h4 class="text-sm font-bold text-gray-800 task-title">Gravar Reel #1 (Smash)</h4>
+                                <p class="text-xs text-gray-500 mt-1 task-desc">Foco no queijo derretendo. 7-10s. Áudio viral.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card p-4 border-l-4 border-l-red-500" onclick="toggleTask(this)">
+                        <div class="flex items-start gap-3">
+                            <div class="task-checkbox mt-0.5 shrink-0"></div>
+                            <div>
+                                <h4 class="text-sm font-bold text-gray-800 task-title">Gravar Reel #2 (Combo)</h4>
+                                <p class="text-xs text-gray-500 mt-1 task-desc">Foco na batata crocante ou bebida gelada.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB: TREINAMENTO (KNOWLEDGE) -->
+        <section id="view-knowledge" class="hidden fade-in space-y-6">
+            
+            <!-- Scripts Section (NEW) -->
+            <div>
+                <h3 class="text-gray-400 font-bold text-xs tracking-widest mb-3 pl-1 flex items-center">
+                    <span class="mr-1">💬</span> SCRIPTS DE VENDA (DIRECT)
+                </h3>
+                
+                <div class="space-y-3">
+                    <!-- Script 1 -->
+                    <details class="card p-0 overflow-hidden group">
+                        <summary class="p-4 cursor-pointer font-bold text-sm text-gray-800 flex justify-between items-center bg-white hover:bg-gray-50">
+                            Cliente perguntou o Preço
+                            <span class="text-gray-400 group-open:rotate-180 transition-transform">▼</span>
+                        </summary>
+                        <div class="p-4 pt-0 bg-white border-t border-gray-100">
+                            <p class="text-xs text-gray-500 mb-2 mt-2">Use para responder rápido e já mandar o link.</p>
+                            <div class="script-box">
+                                <button class="copy-btn" onclick="copyText(this)">Copiar</button>
+                                <span class="text-content">Olá! Nosso Smash Duplo custa R$28,90 e é o campeão de vendas! 🍔🔥<br><br>Você pode ver o cardápio completo e pedir por aqui: [LINK]<br><br>Vai querer com batata rústica?</span>
+                            </div>
+                        </div>
+                    </details>
+                    
+                    <!-- Script 2 -->
+                    <details class="card p-0 overflow-hidden group">
+                        <summary class="p-4 cursor-pointer font-bold text-sm text-gray-800 flex justify-between items-center bg-white hover:bg-gray-50">
+                            Cliente Indeciso
+                            <span class="text-gray-400 group-open:rotate-180 transition-transform">▼</span>
+                        </summary>
+                        <div class="p-4 pt-0 bg-white border-t border-gray-100">
+                            <p class="text-xs text-gray-500 mb-2 mt-2">Sugestão ativa para fechar a venda.</p>
+                            <div class="script-box">
+                                <button class="copy-btn" onclick="copyText(this)">Copiar</button>
+                                <span class="text-content">Na dúvida, eu sugiro o Combo da Casa! Ele vem com o Burger X, batata e refri. É o favorito da galera hoje. 😉<br><br>Posso separar um pra você? O delivery sai em 10min.</span>
+                            </div>
+                        </div>
+                    </details>
+                </div>
+            </div>
+
+            <!-- Reels Ideas Bank (NEW) -->
+            <div>
+                <h3 class="text-gray-400 font-bold text-xs tracking-widest mb-3 pl-1 flex items-center">
+                    <span class="mr-1">💡</span> BANCO DE IDEIAS (REELS)
+                </h3>
+                
+                <div class="grid grid-cols-2 gap-3">
+                    <div class="card p-3 bg-red-50 border-red-100">
+                        <h4 class="font-bold text-red-800 text-xs mb-1">O "ASMR"</h4>
+                        <p class="text-[10px] text-red-700 leading-snug">Apenas som da chapa chiando e da faca cortando o pão crocante. Sem música, som original alto.</p>
+                    </div>
+                    <div class="card p-3 bg-amber-50 border-amber-100">
+                        <h4 class="font-bold text-amber-800 text-xs mb-1">Montagem Rápida</h4>
+                        <p class="text-[10px] text-amber-700 leading-snug">Vários cortes rápidos (0.5s cada) montando o burger. Música batida rápida.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Rules Module -->
+            <div>
+                <h3 class="text-gray-400 font-bold text-xs tracking-widest mb-3 pl-1">MÓDULOS DE TREINAMENTO</h3>
+                <div class="space-y-3">
+                    <div class="card p-4">
+                        <h4 class="font-bold text-gray-800 text-sm mb-2">Regra "Boca Suja"</h4>
+                        <p class="text-xs text-gray-600 leading-relaxed">
+                            O perfil tem que dar fome. Se a foto não der vontade de lamber a tela, não poste. A Bio deve ter o link clicável funcionando sempre.
+                        </p>
+                    </div>
+                    <div class="card p-4 border-l-4 border-green-500">
+                        <h4 class="font-bold text-gray-800 text-sm mb-2">Protocolo 5 Minutos</h4>
+                        <p class="text-xs text-gray-600 leading-relaxed">
+                            Responda qualquer Direct em menos de 5 minutos. O cliente com fome não espera. Se demorar, ele pede no concorrente.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav fixed bottom-0 left-0 right-0 z-50">
+        <div class="max-w-md mx-auto grid grid-cols-3 h-16">
+            <button onclick="switchTab('strategy')" id="nav-strategy" class="nav-item active flex flex-col items-center justify-center">
+                <span class="text-xl mb-0.5">👁️</span>
+                <span class="text-[10px] font-bold tracking-wide">VISÃO</span>
+            </button>
+            <button onclick="switchTab('tactical')" id="nav-tactical" class="nav-item flex flex-col items-center justify-center">
+                <span class="text-xl mb-0.5">✅</span>
+                <span class="text-[10px] font-bold tracking-wide">TÁTICO</span>
+            </button>
+            <button onclick="switchTab('knowledge')" id="nav-knowledge" class="nav-item flex flex-col items-center justify-center">
+                <span class="text-xl mb-0.5">📚</span>
+                <span class="text-[10px] font-bold tracking-wide">TREINO</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Feedback Toast -->
+    <div id="toast" class="fixed bottom-20 left-1/2 transform -translate-x-1/2 bg-gray-900 text-white px-6 py-3 rounded-full shadow-lg flex items-center gap-3 transition-all duration-300 opacity-0 translate-y-4 pointer-events-none z-50">
+        <span class="text-green-400 text-lg">✓</span>
+        <span class="text-xs font-bold" id="toast-msg">Atualizado!</span>
+    </div>
+
+    <script>
+        // --- Navigation Logic ---
+        function switchTab(tabName) {
+            // Hide all sections
+            document.getElementById('view-strategy').classList.add('hidden');
+            document.getElementById('view-tactical').classList.add('hidden');
+            document.getElementById('view-knowledge').classList.add('hidden');
+            
+            // Deactivate nav items
+            document.getElementById('nav-strategy').classList.remove('active');
+            document.getElementById('nav-tactical').classList.remove('active');
+            document.getElementById('nav-knowledge').classList.remove('active');
+
+            // Show target
+            document.getElementById('view-' + tabName).classList.remove('hidden');
+            document.getElementById('nav-' + tabName).classList.add('active');
+
+            // Progress bar visibility
+            const progressContainer = document.getElementById('progress-container');
+            if (tabName === 'tactical') {
+                progressContainer.classList.remove('hidden');
+            } else {
+                progressContainer.classList.add('hidden');
+            }
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // --- Task Logic ---
+        function toggleTask(card) {
+            const checkbox = card.querySelector('.task-checkbox');
+            const title = card.querySelector('.task-title');
+            
+            checkbox.classList.toggle('checked');
+            title.classList.toggle('task-done');
+            
+            if (navigator.vibrate) navigator.vibrate(50);
+            
+            showToast("Tarefa concluída!");
+            updateProgress();
+        }
+
+        // --- Progress Logic ---
+        function updateProgress() {
+            // Count standard tasks
+            const tasks = document.querySelectorAll('.task-checkbox');
+            const checkedTasks = document.querySelectorAll('.task-checkbox.checked');
+            
+            // Count daily inputs
+            const inputs = document.querySelectorAll('input[type="checkbox"]');
+            const checkedInputs = document.querySelectorAll('input[type="checkbox"]:checked');
+
+            const total = tasks.length + inputs.length;
+            const completed = checkedTasks.length + checkedInputs.length;
+            
+            const percent = Math.round((completed / total) * 100);
+            
+            document.getElementById('progress-bar').style.width = percent + '%';
+            document.getElementById('progress-text').innerText = percent + '%';
+
+            if(percent === 100) {
+                showToast("🔥 DIA FINALIZADO! PARABÉNS!");
+            }
+        }
+
+        // --- Copy Logic ---
+        function copyText(btn) {
+            const container = btn.parentElement;
+            const text = container.querySelector('.text-content').innerText; // Use innerText to keep line breaks
+            
+            navigator.clipboard.writeText(text).then(() => {
+                const originalText = btn.innerText;
+                btn.innerText = "Copiado!";
+                btn.style.color = "#16A34A"; // Green
+                setTimeout(() => {
+                    btn.innerText = originalText;
+                    btn.style.color = "";
+                }, 2000);
+            });
+        }
+
+        // --- Toast Logic ---
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-msg').innerText = msg;
+            
+            toast.classList.remove('opacity-0', 'translate-y-4');
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-4');
+            }, 2000);
+        }
+
+        // Initialize
+        updateProgress();
+    </script>
+</body>
+</html>
